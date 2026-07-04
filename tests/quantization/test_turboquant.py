@@ -38,6 +38,32 @@ def _is_power_of_2(n: int) -> bool:
     return n > 0 and next_power_of_2(n) == n
 
 
+def test_tq_spec_uses_turboquant_cache_dtype_for_backend_shape():
+    from vllm.v1.kv_cache_interface import FullAttentionSpec, TQFullAttentionSpec
+    from vllm.v1.worker.gpu.attn_utils import _cache_dtype_for_kv_cache_spec
+
+    regular_spec = FullAttentionSpec(
+        block_size=16,
+        num_kv_heads=4,
+        head_size=128,
+        head_size_v=128,
+        dtype=torch.float16,
+    )
+    tq_spec = TQFullAttentionSpec(
+        block_size=16,
+        num_kv_heads=4,
+        head_size=128,
+        head_size_v=128,
+        dtype=torch.uint8,
+        tq_slot_size=102,
+    )
+
+    assert _cache_dtype_for_kv_cache_spec(regular_spec, "turboquant_k8v4") == "auto"
+    assert (
+        _cache_dtype_for_kv_cache_spec(tq_spec, "turboquant_k8v4") == "turboquant_k8v4"
+    )
+
+
 # Expected concrete values for each preset at head_dim=128.
 # fmt: off
 PRESET_EXPECTED = {
