@@ -4,7 +4,7 @@
 import pytest
 
 from vllm.config import ModelConfig
-from vllm.entrypoints.chat_utils import load_chat_template
+from vllm.entrypoints.chat_utils import load_chat_template, validate_chat_template
 from vllm.entrypoints.openai.chat_completion.protocol import ChatCompletionRequest
 from vllm.renderers.hf import (
     _consolidate_system_messages,
@@ -18,13 +18,15 @@ from vllm.renderers.hf import (
     safe_apply_chat_template,
 )
 from vllm.tokenizers import get_tokenizer
+from vllm.transformers_utils.chat_templates.registry import CHAT_TEMPLATES_DIR
 
 from ..models.registry import HF_EXAMPLE_MODELS
 from ..utils import VLLM_PATH
 
 EXAMPLES_DIR = VLLM_PATH / "examples"
+CHAT_TEMPLATE_EXAMPLES_DIR = CHAT_TEMPLATES_DIR / "examples"
 
-chatml_jinja_path = VLLM_PATH / "examples/template_chatml.jinja"
+chatml_jinja_path = CHAT_TEMPLATE_EXAMPLES_DIR / "template_chatml.jinja"
 assert chatml_jinja_path.exists()
 
 # Define models, templates, and their corresponding expected outputs
@@ -91,6 +93,22 @@ def test_load_chat_template():
         == """{% for message in messages %}{{'<|im_start|>' + message['role'] + '\\n' + message['content']}}{% if (loop.last and add_generation_prompt) or not loop.last %}{{ '<|im_end|>' + '\\n'}}{% endif %}{% endfor %}
 {% if add_generation_prompt and messages[-1]['role'] != 'assistant' %}{{ '<|im_start|>assistant\\n' }}{% endif %}"""  # noqa: E501
     )
+
+
+def test_load_chat_template_from_builtin_examples():
+    # The docs instruct users to pass paths such as
+    # `--chat-template examples/tool_chat_template_gemma4.jinja`. These
+    # templates are shipped inside the package, so the path must resolve via
+    # the built-in templates directory even when it doesn't exist relative to
+    # the current directory (e.g. wheel installs).
+    # https://github.com/vllm-project/vllm/issues/47600
+    template_arg = "examples/tool_chat_template_gemma4.jinja"
+
+    validate_chat_template(template_arg)
+    template_content = load_chat_template(template_arg)
+
+    expected_path = CHAT_TEMPLATE_EXAMPLES_DIR / "tool_chat_template_gemma4.jinja"
+    assert template_content == expected_path.read_text()
 
 
 def test_no_load_chat_template_filelike():
@@ -515,7 +533,12 @@ def test_resolve_content_format_examples(template_path, expected_format):
     )
     dummy_tokenizer.chat_template = None
 
-    chat_template = load_chat_template(EXAMPLES_DIR / template_path)
+    template_dir = (
+        EXAMPLES_DIR
+        if template_path.startswith("pooling/")
+        else CHAT_TEMPLATE_EXAMPLES_DIR
+    )
+    chat_template = load_chat_template(template_dir / template_path)
     assert isinstance(chat_template, str)
 
     print("[TEXT]")

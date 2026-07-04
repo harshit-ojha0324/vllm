@@ -10,6 +10,9 @@ import pytest
 
 TEMPLATE_PATH = (
     Path(__file__).resolve().parent.parent.parent
+    / "vllm"
+    / "transformers_utils"
+    / "chat_templates"
     / "examples"
     / "tool_chat_template_gemma4.jinja"
 )

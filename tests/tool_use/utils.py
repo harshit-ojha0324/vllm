@@ -9,6 +9,10 @@ from typing_extensions import TypedDict
 
 from tests.utils import VLLM_PATH
 
+CHAT_TEMPLATES_EXAMPLES_DIR = (
+    VLLM_PATH / "vllm/transformers_utils/chat_templates/examples"
+)
+
 
 class ServerConfig(TypedDict, total=False):
     model: str
@@ -61,7 +65,7 @@ CONFIGS: dict[str, ServerConfig] = {
             "--tool-call-parser",
             "hermes",
             "--chat-template",
-            str(VLLM_PATH / "examples/tool_chat_template_hermes.jinja"),
+            str(CHAT_TEMPLATES_EXAMPLES_DIR / "tool_chat_template_hermes.jinja"),
         ],
         "system_prompt": "You are a helpful assistant with access to tools. If a tool"
         " that you have would be helpful to answer a user query, "
@@ -77,7 +81,7 @@ CONFIGS: dict[str, ServerConfig] = {
             "--tool-call-parser",
             "llama3_json",
             "--chat-template",
-            str(VLLM_PATH / "examples/tool_chat_template_llama3.1_json.jinja"),
+            str(CHAT_TEMPLATES_EXAMPLES_DIR / "tool_chat_template_llama3.1_json.jinja"),
         ],
         "supports_parallel": False,
     },
@@ -89,7 +93,7 @@ CONFIGS: dict[str, ServerConfig] = {
             "--tool-call-parser",
             "llama3_json",
             "--chat-template",
-            str(VLLM_PATH / "examples/tool_chat_template_llama3.2_json.jinja"),
+            str(CHAT_TEMPLATES_EXAMPLES_DIR / "tool_chat_template_llama3.2_json.jinja"),
         ],
         "supports_parallel": False,
     },
@@ -101,7 +105,9 @@ CONFIGS: dict[str, ServerConfig] = {
             "--tool-call-parser",
             "llama4_pythonic",
             "--chat-template",
-            str(VLLM_PATH / "examples/tool_chat_template_llama4_pythonic.jinja"),
+            str(
+                CHAT_TEMPLATES_EXAMPLES_DIR / "tool_chat_template_llama4_pythonic.jinja"
+            ),
             "-tp",
             "4",
         ],
@@ -120,7 +126,7 @@ CONFIGS: dict[str, ServerConfig] = {
             "--tool-call-parser",
             "llama4_json",
             "--chat-template",
-            str(VLLM_PATH / "examples/tool_chat_template_llama4_json.jinja"),
+            str(CHAT_TEMPLATES_EXAMPLES_DIR / "tool_chat_template_llama4_json.jinja"),
         ],
         "supports_parallel": True,
         "extended": True,
@@ -139,7 +145,7 @@ CONFIGS: dict[str, ServerConfig] = {
             "--tool-call-parser",
             "mistral",
             "--chat-template",
-            str(VLLM_PATH / "examples/tool_chat_template_mistral.jinja"),
+            str(CHAT_TEMPLATES_EXAMPLES_DIR / "tool_chat_template_mistral.jinja"),
             '--ignore-patterns="consolidated.safetensors"',
         ],
         "system_prompt": "You are a helpful assistant with access to tools. If a tool"
@@ -181,7 +187,8 @@ CONFIGS: dict[str, ServerConfig] = {
     #         "--tool-call-parser",
     #         "granite-20b-fc",
     #         "--chat-template",
-    #         str(VLLM_PATH / "examples/tool_chat_template_granite_20b_fc.jinja"),
+    #         str(CHAT_TEMPLATES_EXAMPLES_DIR
+    #             / "tool_chat_template_granite_20b_fc.jinja"),
     #         "--max_num_seqs",
     #         "1",
     #         "--enforce-eager",
@@ -199,7 +206,7 @@ CONFIGS: dict[str, ServerConfig] = {
             "--tool-call-parser",
             "granite",
             "--chat-template",
-            str(VLLM_PATH / "examples/tool_chat_template_granite.jinja"),
+            str(CHAT_TEMPLATES_EXAMPLES_DIR / "tool_chat_template_granite.jinja"),
         ],
         "system_prompt": "You are a helpful AI assistant with access to tools. "
         "Use two-letter US state abbreviations in weather tool arguments. "
@@ -224,7 +231,9 @@ CONFIGS: dict[str, ServerConfig] = {
             "--tool-call-parser",
             "internlm",
             "--chat-template",
-            str(VLLM_PATH / "examples/tool_chat_template_internlm2_tool.jinja"),
+            str(
+                CHAT_TEMPLATES_EXAMPLES_DIR / "tool_chat_template_internlm2_tool.jinja"
+            ),
             "--trust_remote_code",
         ],
         "supports_parallel": False,
@@ -237,7 +246,7 @@ CONFIGS: dict[str, ServerConfig] = {
             "--tool-call-parser",
             "pythonic",
             "--chat-template",
-            str(VLLM_PATH / "examples/tool_chat_template_toolace.jinja"),
+            str(CHAT_TEMPLATES_EXAMPLES_DIR / "tool_chat_template_toolace.jinja"),
         ],
         "supports_parallel": True,
     },
